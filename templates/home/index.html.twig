@@ -3,6 +3,88 @@
 {% block title %}Welcome to GiftList{% endblock %}
 
 {% block body %}
+{% if app.user %}
+    <div class="flex justify-between mb-4" style="flex-wrap: wrap;">
+        <div>
+            <h1 style="margin-bottom: 0.25rem;">{{ 'dashboard.title'|trans }}</h1>
+            <p class="text-muted" style="margin: 0;">{{ app.user.email }}</p>
+        </div>
+        <a href="{{ path('app_gift_new') }}" class="btn btn-primary">{{ 'common.add_gift'|trans }}</a>
+    </div>
+
+    <div class="grid" style="margin-top: 1.5rem;">
+        {# Incitation à ajouter des cadeaux #}
+        <div class="card">
+            <h2>{{ 'dashboard.gifts.title'|trans }}</h2>
+            <p class="text-muted">
+                {% if my_gifts_count == 0 %}
+                    {{ 'dashboard.gifts.empty'|trans }}
+                {% else %}
+                    {{ 'dashboard.gifts.count'|trans({'%count%': my_gifts_count}) }}
+                {% endif %}
+            </p>
+            <div class="flex mt-4" style="flex-wrap: wrap;">
+                <a href="{{ path('app_gift_new') }}" class="btn btn-primary">{{ 'dashboard.gifts.add_btn'|trans }}</a>
+                <a href="{{ path('app_gift_index') }}" class="btn btn-outline">{{ 'dashboard.gifts.view_btn'|trans }}</a>
+            </div>
+        </div>
+
+        {# Liens de mes amis #}
+        <div class="card">
+            <div class="flex justify-between mb-4">
+                <h2 style="margin: 0;">{{ 'dashboard.friends.title'|trans }}</h2>
+                <a href="{{ path('app_friend_index') }}" style="font-size: 0.9rem;">{{ 'dashboard.friends.manage'|trans }}</a>
+            </div>
+            {% if friends is empty %}
+                <p class="text-muted">{{ 'dashboard.friends.empty'|trans }}</p>
+                <a href="{{ path('app_friend_index') }}" class="btn btn-outline mt-4" style="display: inline-block;">{{ 'dashboard.friends.invite_btn'|trans }}</a>
+            {% else %}
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    {% for friend in friends %}
+                        <a href="{{ path('app_friend_show', {id: friend.id}) }}" class="flex justify-between" style="padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text);">
+                            <span>{{ friend.email }}</span>
+                            <span class="text-muted" style="font-size: 0.85rem;">{{ friend.gifts|length }} {{ 'friend.list.gifts'|trans }} →</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        {# Invitations en cours #}
+        <div class="card">
+            <div class="flex justify-between mb-4">
+                <h2 style="margin: 0;">{{ 'dashboard.invitations.title'|trans }}</h2>
+                <a href="{{ path('app_friend_index') }}" style="font-size: 0.9rem;">{{ 'dashboard.invitations.manage'|trans }}</a>
+            </div>
+            {% if pending_requests is empty and pending_invitations is empty %}
+                <p class="text-muted">{{ 'dashboard.invitations.empty'|trans }}</p>
+            {% else %}
+                {% if pending_requests|length > 0 %}
+                    <p style="margin: 0 0 0.5rem 0;">
+                        <strong>{{ pending_requests|length }}</strong> {{ 'dashboard.invitations.received'|trans }}
+                    </p>
+                {% endif %}
+                {% if pending_invitations|length > 0 %}
+                    <p class="text-muted" style="margin: 0 0 0.5rem 0;">
+                        <strong>{{ pending_invitations|length }}</strong> {{ 'dashboard.invitations.sent'|trans }}
+                    </p>
+                {% endif %}
+                <a href="{{ path('app_friend_index') }}" class="btn btn-outline mt-4" style="display: inline-block;">{{ 'dashboard.invitations.view_btn'|trans }}</a>
+            {% endif %}
+        </div>
+
+        {# Bloc à venir : Secret Santa #}
+        <div class="card" style="border-style: dashed; border-color: var(--primary);">
+            <div class="flex justify-between mb-4">
+                <h2 style="margin: 0;">{{ 'dashboard.secret_santa.title'|trans }}</h2>
+                <span style="background: rgba(99, 102, 241, 0.2); color: #c7d2fe; padding: 0.2rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600;">
+                    {{ 'dashboard.secret_santa.badge'|trans }}
+                </span>
+            </div>
+            <p class="text-muted" style="margin: 0;">{{ 'dashboard.secret_santa.desc'|trans }}</p>
+        </div>
+    </div>
+{% else %}
 <div style="text-align: center; margin-top: 4rem;">
     <h1 style="font-size: 3rem; margin-bottom: 1rem;">{{ 'home.subtitle'|trans }}</h1>
     <p class="text-muted" style="font-size: 1.25rem; max-width: 600px; margin: 0 auto 2rem;">
@@ -59,4 +141,5 @@
   }
 }
 </script>
+{% endif %}
 {% endblock %}

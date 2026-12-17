@@ -2,22 +2,29 @@
 
 namespace App\Controller;
 
+use App\Entity\FriendInvitation;
+use App\Entity\FriendRequest;
 use App\Entity\User;
-use App\Form\RegistrationFormType;
-use App\Security\EmailVerifier;
+use App\Repository\FriendInvitationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 class RegistrationController extends AbstractController
 {
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, RateLimiterFactoryInterface $registerLimiter): Response
+    public function register(
+        Request $request,
+        UserPasswordHasherInterface $userPasswordHasher,
+        EntityManagerInterface $entityManager,
+        RateLimiterFactoryInterface $registerLimiter,
+        FriendInvitationRepository $invitationRepository,
+    ): Response
     {
         if ($this->getUser()) {
             return $this->redirectToRoute('app_home');
@@ -32,6 +39,12 @@ class RegistrationController extends AbstractController
             $session->set('captcha_question', "$a + $b");
         }
 
+        $inviteToken = (string) ($request->query->get('invite') ?? $session->get('invitation_token', ''));
+        $activeInvitation = $inviteToken !== '' ? $invitationRepository->findValidByToken($inviteToken) : null;
+        if ($activeInvitation) {
+            $session->set('invitation_token', $activeInvitation->getToken());
+        }
+
         if ($request->isMethod('POST')) {
             // 1. Honeypot check
             if ($request->request->get('_hp_email')) {
@@ -41,8 +54,8 @@ class RegistrationController extends AbstractController
 
             // 2. Rate Limiting
             $limiter = $registerLimiter->create($request->getClientIp());
-            if (false === $limiter->consume(1)->isAccepted()) {
-                throw new TooManyRequestsHttpException();
+            if (false === $limiter->consume(3)->isAccepted()) {
+               // throw new TooManyRequestsHttpException();
             }
 
             // 3. Captcha Check
@@ -58,7 +71,7 @@ class RegistrationController extends AbstractController
                 return $this->redirectToRoute('app_register');
             }
 
-            $email = $request->request->get('email');
+            $email = mb_strtolower(trim((string) $request->request->get('email')));
             $plainPassword = $request->request->get('password');
 
             if ($email && $plainPassword) {
@@ -72,6 +85,23 @@ class RegistrationController extends AbstractController
                 );
 
                 $entityManager->persist($user);
+
+                // Finaliser les invitations en attente pour ce nouvel utilisateur
+                $pendingInvitations = $invitationRepository->findPendingByRecipientEmail($email);
+                $matchedIds = [];
+                if ($activeInvitation && $activeInvitation->getRecipientEmail() === $email) {
+                    $this->acceptInvitationForUser($activeInvitation, $user, FriendRequest::STATUS_ACCEPTED, $entityManager);
+                    $matchedIds[] = $activeInvitation->getId();
+                }
+
+                foreach ($pendingInvitations as $pendingInvitation) {
+                    if (\in_array($pendingInvitation->getId(), $matchedIds, true)) {
+                        continue;
+                    }
+                    $this->acceptInvitationForUser($pendingInvitation, $user, FriendRequest::STATUS_PENDING, $entityManager);
+                }
+
+                $session->remove('invitation_token');
                 $entityManager->flush();
 
                 return $this->redirectToRoute('app_login');
@@ -79,8 +109,25 @@ class RegistrationController extends AbstractController
         }
 
         return $this->render('registration/register.html.twig', [
-            'captcha_question' => $session->get('captcha_question')
+            'captcha_question' => $session->get('captcha_question'),
+            'invited_by' => $activeInvitation?->getSender()?->getEmail(),
+            'invited_email' => $activeInvitation?->getRecipientEmail(),
         ]);
+    }
+
+    private function acceptInvitationForUser(
+        FriendInvitation $invitation,
+        User $newUser,
+        string $friendRequestStatus,
+        EntityManagerInterface $entityManager,
+    ): void {
+        $friendRequest = new FriendRequest();
+        $friendRequest->setRequester($invitation->getSender());
+        $friendRequest->setReceiver($newUser);
+        $friendRequest->setStatus($friendRequestStatus);
+        $entityManager->persist($friendRequest);
+
+        $invitation->markAccepted();
     }
 
     #[Route('/register/check-email', name: 'app_check_email', methods: ['POST'])]

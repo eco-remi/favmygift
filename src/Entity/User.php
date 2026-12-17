@@ -45,12 +45,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'receiver', targetEntity: FriendRequest::class, orphanRemoval: true)]
     private Collection $receivedFriendRequests;
 
+    #[ORM\OneToMany(mappedBy: 'sender', targetEntity: FriendInvitation::class, orphanRemoval: true)]
+    private Collection $sentFriendInvitations;
+
     public function __construct()
     {
         $this->gifts = new ArrayCollection();
         $this->favoriteGifts = new ArrayCollection();
         $this->sentFriendRequests = new ArrayCollection();
         $this->receivedFriendRequests = new ArrayCollection();
+        $this->sentFriendInvitations = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -234,6 +238,35 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             // set the owning side to null (unless already changed)
             if ($receivedFriendRequest->getReceiver() === $this) {
                 $receivedFriendRequest->setReceiver(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, FriendInvitation>
+     */
+    public function getSentFriendInvitations(): Collection
+    {
+        return $this->sentFriendInvitations;
+    }
+
+    public function addSentFriendInvitation(FriendInvitation $invitation): static
+    {
+        if (!$this->sentFriendInvitations->contains($invitation)) {
+            $this->sentFriendInvitations->add($invitation);
+            $invitation->setSender($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSentFriendInvitation(FriendInvitation $invitation): static
+    {
+        if ($this->sentFriendInvitations->removeElement($invitation)) {
+            if ($invitation->getSender() === $this) {
+                $invitation->setSender(null);
             }
         }
 

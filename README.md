@@ -51,6 +51,35 @@ Ce projet a été développé avec une approche **"e-responsable"**, visant à m
 *   **Base de données** : PostgreSQL / SQLite.
 *   **Sécurité** : Authentification standard Symfony avec hachage de mot de passe sécurisé.
 
+## ✅ Vérifications & Build
+
+### Vérifications (qualité & syntaxe)
+```bash
+# Valider le mapping Doctrine (sans base de données)
+php bin/console doctrine:schema:validate --skip-sync
+
+# Vérifier la syntaxe des templates Twig et des fichiers YAML
+php bin/console lint:twig templates/
+php bin/console lint:yaml config/ translations/
+
+# Lancer les tests unitaires (sans base de données)
+vendor/bin/phpunit tests/Service tests/Entity
+
+# Lancer toute la suite de tests (nécessite PostgreSQL configuré)
+vendor/bin/phpunit
+```
+
+### Build & Assets (production)
+```bash
+# Compiler les assets (AssetMapper) et vider/préchauffer le cache
+php bin/console importmap:install
+php bin/console asset-map:compile
+php bin/console cache:clear --env=prod
+
+# Ou via Docker (FrankenPHP prod)
+docker compose -f compose.prod.yaml build
+```
+
 ## 🤝 Contribuer
 
 Les contributions respectant la philosophie éco-responsable sont les bienvenues. Merci de veiller à ne pas introduire de bibliothèques lourdes sans justification majeure.

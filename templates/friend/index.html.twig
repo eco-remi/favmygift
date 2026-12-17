@@ -9,11 +9,17 @@
         <div class="card">
             <h2>{{ 'friend.add.title'|trans }}</h2>
             <form method="post" action="{{ path('app_friend_search') }}">
-                <label>{{ 'friend.add.email_label'|trans }}</label>
+                <input type="hidden" name="_token" value="{{ csrf_token('friend_invite') }}">
+                <label for="friend-email">{{ 'friend.add.email_label'|trans }}</label>
                 <div class="flex">
-                    <input type="email" name="email" required placeholder="email@example.com" style="margin-bottom: 0;">
+                    <input type="email" id="friend-email" name="email" required placeholder="email@example.com" style="margin-bottom: 0;">
                     <button class="btn btn-primary">{{ 'friend.add.btn'|trans }}</button>
                 </div>
+                <div style="margin-top: 0.75rem;">
+                    <label for="friend-message" class="text-muted" style="font-size: 0.85rem;">{{ 'friend.add.message_label'|trans }}</label>
+                    <input type="text" id="friend-message" name="message" maxlength="300" placeholder="{{ 'friend.add.message_placeholder'|trans }}" style="margin-bottom: 0.5rem;">
+                </div>
+                <p class="text-muted" style="font-size: 0.8rem; margin: 0;">{{ 'friend.add.ethical_note'|trans }}</p>
             </form>
         </div>
         
@@ -25,12 +31,32 @@
                     <span>{{ req.requester.email }}</span>
                     <div class="flex" style="gap: 0.5rem;">
                         <form method="post" action="{{ path('app_friend_request_action', {id: req.id, action: 'accept'}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('friend_request_' ~ req.id) }}">
                             <button class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">{{ 'friend.action.accept'|trans }}</button>
                         </form>
                         <form method="post" action="{{ path('app_friend_request_action', {id: req.id, action: 'reject'}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('friend_request_' ~ req.id) }}">
                             <button class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">{{ 'friend.action.reject'|trans }}</button>
                         </form>
                     </div>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if pending_invitations is defined and pending_invitations|length > 0 %}
+        <div class="card">
+            <h2>{{ 'friend.invitations.title'|trans }}</h2>
+            {% for invitation in pending_invitations %}
+                <div class="flex justify-between" style="padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                    <div>
+                        <div>{{ invitation.recipientEmail }}</div>
+                        <div class="text-muted" style="font-size: 0.8rem;">{{ 'friend.invitations.expires'|trans({'%date%': invitation.expiresAt|date('d/m/Y')}) }}</div>
+                    </div>
+                    <form method="post" action="{{ path('app_friend_invitation_cancel', {id: invitation.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('cancel_invitation_' ~ invitation.id) }}">
+                        <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">{{ 'common.cancel'|trans }}</button>
+                    </form>
                 </div>
             {% endfor %}
         </div>

@@ -1,0 +1,15 @@
+{{ sender_email }} vous invite sur {{ app_name }}
+
+{{ sender_email }} souhaite partager sa liste de souhaits avec vous sur {{ app_name }}, une application de listes de cadeaux sobre, sans publicité ni pistage.
+{% if personal_message %}
+
+Message personnel :
+"{{ personal_message }}"
+{% endif %}
+
+Pour accepter l'invitation et créer votre compte :
+{{ invitation_url }}
+
+---
+Cet e-mail sobre vous a été envoyé à la demande d'un proche sur {{ app_name }}.
+Aucun traceur publicitaire, aucune relance automatique.

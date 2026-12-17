@@ -10,6 +10,7 @@ services:
       APP_SECRET: ${APP_SECRET}
       APP_DEFAULT_URI: ${APP_DEFAULT_URI:-localhost}
       MAILER_DSN: ${MAILER_DSN}
+      MAILER_FROM: ${MAILER_FROM:-no-reply@favmygift.fr}
 
     volumes:
       - ./var/storage:/app/var/storage:rw$

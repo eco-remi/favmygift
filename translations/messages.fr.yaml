@@ -34,10 +34,15 @@ gift.new.image_url: URL de l'Image
 gift.new.priority: Priorité (0-10)
 gift.new.save: Enregistrer le Cadeau
 friend.index.title: Mes Amis
-friend.add.title: Ajouter un Ami
+friend.add.title: Ajouter ou inviter un ami
 friend.add.email_label: Email de l'ami
-friend.add.btn: Ajouter
+friend.add.btn: Inviter
+friend.add.message_label: Message personnel (optionnel, si invitation par e-mail)
+friend.add.message_placeholder: Ex. Salut, rejoins-moi pour partager nos listes de cadeaux !
+friend.add.ethical_note: Si votre ami n'a pas encore de compte, il recevra un e-mail d'invitation sobre (sans publicité ni traceur).
 friend.pending.title: Demandes en Attente
+friend.invitations.title: Invitations envoyées
+friend.invitations.expires: Expire le %date%
 friend.action.accept: Accepter
 friend.action.reject: Rejeter
 friend.list.title: Liste d'Amis
@@ -61,12 +66,23 @@ auth.register.btn: S'inscrire
 auth.register.existing_account: Déjà un compte ?
 auth.register.login_link: Se connecter
 auth.register.email_exists: Cet email est déjà utilisé. Veuillez vous connecter ou utiliser une autre adresse.
+auth.register.invited_by: Vous avez été invité(e) par %email%. Créez votre compte pour devenir amis.
 security.captcha.label: Question de sécurité
 security.captcha.help: Pour vérifier que vous êtes humain, calculez :
 security.captcha.error: Mauvaise réponse. Essayez encore.
 security.rate_limit: Trop de tentatives. Veuillez réessayer plus tard.
-flash.friend.sent: Demande d'ami envoyée !
+flash.friend.sent: Demande d'ami envoyée ! Un e-mail de notification a été envoyé.
 flash.friend.exists: Demande déjà existante ou vous êtes déjà amis.
+flash.friend.invalid_email: Veuillez saisir une adresse e-mail valide.
+flash.friend.self_invite: Vous ne pouvez pas vous inviter vous-même.
+flash.friend.invitation_sent: Invitation envoyée par e-mail !
+flash.friend.invitation_exists: Une invitation par e-mail est déjà en attente pour cette adresse.
+flash.friend.invitation_failed: Impossible d'envoyer l'e-mail d'invitation pour le moment.
+flash.friend.invitation_cancelled: Invitation annulée.
+flash.invitation.invalid: Ce lien d'invitation est invalide ou a expiré.
+flash.invitation.self: Vous ne pouvez pas accepter votre propre invitation.
+flash.invitation.accepted: Invitation acceptée ! Vous êtes maintenant amis.
+flash.csrf_invalid: Jeton de sécurité invalide, veuillez réessayer.
 flash.user_not_found: Utilisateur non trouvé.
 flash.friend.not_friend: Vous n'êtes pas amis avec cet utilisateur.
 eco.badge: Éco-conçu par e-responsable
@@ -90,3 +106,22 @@ admin.view_gifts: Voir liste
 admin.user_deleted: Utilisateur supprimé avec succès.
 admin.gift_deleted: Cadeau supprimé.
 admin.error.self_delete: Vous ne pouvez pas supprimer votre propre compte admin.
+dashboard.title: Tableau de bord
+dashboard.gifts.title: 🎁 Ma liste de cadeaux
+dashboard.gifts.empty: Votre liste est encore vide. Ajoutez vos premières idées pour guider vos proches !
+dashboard.gifts.count: Vous avez actuellement %count% cadeau(x) dans votre liste.
+dashboard.gifts.add_btn: + Ajouter un cadeau
+dashboard.gifts.view_btn: Voir ma liste
+dashboard.friends.title: 🤝 Mes amis
+dashboard.friends.manage: Gérer
+dashboard.friends.empty: Vous n'avez pas encore d'amis connectés.
+dashboard.friends.invite_btn: Inviter un ami
+dashboard.invitations.title: ✉️ Invitations en cours
+dashboard.invitations.manage: Tout voir
+dashboard.invitations.empty: Aucune invitation en attente pour le moment.
+dashboard.invitations.received: demande(s) d'ami reçue(s) à traiter
+dashboard.invitations.sent: invitation(s) par e-mail en attente d'inscription
+dashboard.invitations.view_btn: Gérer les invitations
+dashboard.secret_santa.title: 🎅 Tirage Secret Santa
+dashboard.secret_santa.badge: À venir
+dashboard.secret_santa.desc: Organisez bientôt un tirage au sort Secret Santa entre amis, de manière simple, confidentielle et sans publicité.

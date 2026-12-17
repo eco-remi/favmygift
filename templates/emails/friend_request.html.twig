@@ -1,0 +1,21 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block subject %}{{ sender_email }} souhaite vous ajouter en ami{% endblock %}
+
+{% block content %}
+    <h1 style="margin:0 0 16px 0;font-size:20px;color:#0f172a;">Nouvelle demande d'ami</h1>
+
+    <p style="margin:0 0 16px 0;">
+        <strong>{{ sender_email }}</strong> souhaite vous ajouter à ses amis sur {{ app_name }} pour consulter et partager vos listes de cadeaux.
+    </p>
+
+    <p style="margin:24px 0;">
+        <a href="{{ friends_url }}" style="display:inline-block;padding:10px 20px;background-color:#4f46e5;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:600;">
+            Voir la demande
+        </a>
+    </p>
+
+    <p style="margin:0;font-size:13px;color:#475569;word-break:break-all;">
+        Lien direct : {{ friends_url }}
+    </p>
+{% endblock %}
