@@ -1,6 +1,12 @@
 {
 	{$CADDY_GLOBAL_OPTIONS}
 
+	auto_https off
+
+    servers {
+        trusted_proxies static private_ranges
+    }
+
 	frankenphp {
 		{$FRANKENPHP_CONFIG}
 	}
